@@ -1,0 +1,3066 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="bauhaus">
+  <title>O Jogo do Posicionamento — Fragmentos, Posturas e Contexto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces — Bauhaus */
+      --background: #f5f0e8;
+      --surface-container-low: #f2ede5;
+      --surface-container: #eee9e0;
+      --surface-container-high: #e8e3da;
+      --surface-paper: #ffffff;
+
+      /* Ink */
+      --on-surface: #1a1a1a;
+      --on-surface-variant: #4a4a4a;
+
+      /* Lines */
+      --outline: #1a1a1a;
+      --outline-variant: #d0cbc3;
+
+      /* Accents */
+      --primary: #1a1a1a;
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;
+      --on-primary-container: #1a1a1a;
+      --secondary: #e63b2e;
+      --tertiary: #0055ff;
+      --error: #cc0000;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e63b2e;
+      --data-2: #0055ff;
+      --data-3: #1a1a1a;
+      --data-4: #9a7300;
+      --data-context: #b5afa5;
+
+      /* Fonts */
+      --font-headline: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Grotesk', sans-serif;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+
+      /* Shared semantic tokens */
+      --positive: #0f6b3a;
+      --on-positive: #ffffff;
+      --positive-surface: #e0f0e6;
+      --warning: #7a5800;
+      --warning-surface: #fff5cc;
+      --error-surface: #fae5e5;
+      --focus: #0055ff;
+
+      /* Type scale — Focused Tool */
+      --display-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Bauhaus Header */
+    .masthead {
+      border-bottom: var(--rule-heavy);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .kicker--blue {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .kicker--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-medium);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm) 0;
+      text-transform: uppercase;
+    }
+
+    .title mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding-inline: var(--space-xs);
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .lede {
+      margin: 0;
+      max-width: 62ch;
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+    }
+
+    .masthead-actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-items: flex-start;
+      justify-self: end;
+      width: 100%;
+    }
+
+    .masthead-card {
+      width: 100%;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .masthead-card-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-1px, -1px);
+      box-shadow: var(--offset-shadow);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn--primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn--blue {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .btn--danger {
+      background: var(--error-surface);
+      color: var(--error);
+    }
+
+    .btn--danger:hover:not(:disabled) {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .btn--sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* Scoreboard Strip */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .stat-tile {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .stat-tile--highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .stat-tile--accent-blue {
+      border-top: 8px solid var(--tertiary);
+    }
+
+    .stat-tile--accent-red {
+      border-top: 8px solid var(--secondary);
+    }
+
+    .stat-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .stat-tile--highlight .stat-label {
+      color: var(--on-primary-container);
+    }
+
+    .stat-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.65rem, 1.3rem + 1.2vw, 2.25rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .stat-caption {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    .stat-tile--highlight .stat-caption {
+      color: var(--on-primary-container);
+    }
+
+    /* Collapsible Quick Reference Guide */
+    .guide-drawer {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      box-shadow: var(--offset-shadow);
+    }
+
+    .guide-drawer[hidden] {
+      display: none;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .guide-card {
+      border: var(--border-medium);
+      background: var(--surface-paper);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .guide-card--sustentar { border-left: 8px solid var(--tertiary); }
+    .guide-card--defender { border-left: 8px solid var(--secondary); }
+    .guide-card--negociar { border-left: 8px solid var(--primary-container); }
+
+    .guide-card h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .guide-card p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* 12-Round Mission Strip */
+    .round-nav-panel {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    .round-nav-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .round-nav-title {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 0;
+    }
+
+    .round-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--outline);
+      vertical-align: -2px;
+      margin-right: 4px;
+    }
+    .legend-dot--done { background: var(--positive); }
+    .legend-dot--partial { background: var(--primary-container); }
+    .legend-dot--current { background: var(--tertiary); }
+
+    .round-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .round-btn {
+      min-height: 44px;
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--surface-paper);
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-xs);
+      position: relative;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .round-btn:hover {
+      background: var(--primary-container);
+      transform: translateY(-2px);
+    }
+
+    .round-btn[aria-current="step"] {
+      background: var(--tertiary);
+      color: var(--on-primary);
+      border-width: 3px;
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    .round-btn--done {
+      background: var(--positive-surface);
+      border-color: var(--outline);
+    }
+
+    .round-btn--done::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--positive);
+      margin-top: 2px;
+    }
+
+    .round-btn--partial {
+      background: var(--warning-surface);
+    }
+
+    .round-btn--partial::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--primary-container);
+      border: 1px solid var(--outline);
+      margin-top: 2px;
+    }
+
+    .round-btn[aria-current="step"].round-btn--done::after,
+    .round-btn[aria-current="step"].round-btn--partial::after {
+      background: var(--primary-container);
+    }
+
+    /* Main Asymmetric Workspace (2:1) */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .game-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      container-type: inline-size;
+    }
+
+    .sidebar-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      container-type: inline-size;
+    }
+
+    /* Primary Block */
+    .block {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+    }
+
+    .block--white {
+      background: var(--surface-paper);
+    }
+
+    .section-open {
+      border-top: 8px solid var(--accent, var(--tertiary));
+      padding-top: var(--space-md);
+    }
+
+    .section-open--blue { --accent: var(--tertiary); }
+    .section-open--red { --accent: var(--secondary); }
+    .section-open--yellow { --accent: var(--primary-container); }
+
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    /* Fragment Card */
+    .fragment-box {
+      border: var(--border-thick);
+      background: var(--surface-paper);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+      position: relative;
+    }
+
+    .fragment-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--border-medium);
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .tag--blue {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .tag--black {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .tag--green {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+
+    .fragment-quote {
+      font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+      line-height: 1.6;
+      margin: 0;
+      color: var(--on-surface);
+      max-width: 65ch;
+    }
+
+    .fragment-quote mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 2px 4px;
+      font-weight: 600;
+    }
+
+    /* Posture Choices */
+    .posture-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    @container (max-width: 560px) {
+      .posture-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .posture-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      min-height: 112px;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-paper);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .posture-btn:hover:not(:disabled) {
+      transform: translate(-2px, -2px);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-high);
+    }
+
+    .posture-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+
+    .posture-btn:disabled {
+      cursor: default;
+    }
+
+    .posture-btn--sustentar { border-top: 8px solid var(--tertiary); }
+    .posture-btn--defender  { border-top: 8px solid var(--secondary); }
+    .posture-btn--negociar  { border-top: 8px solid var(--primary-container); }
+
+    .posture-btn--selected-correct {
+      background: var(--positive-surface);
+      box-shadow: var(--offset-shadow);
+    }
+
+    .posture-btn--selected-wrong {
+      background: var(--error-surface);
+    }
+
+    .posture-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: var(--space-xs);
+    }
+
+    .posture-name {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .posture-swatch {
+      width: 18px;
+      height: 18px;
+      border: var(--border-medium);
+      flex-shrink: 0;
+    }
+    .posture-swatch--sustentar { background: var(--tertiary); }
+    .posture-swatch--defender  { background: var(--secondary); }
+    .posture-swatch--negociar  { background: var(--primary-container); }
+
+    .posture-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    .posture-key {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin-top: auto;
+    }
+
+    /* Pedagogical Feedback Panel */
+    .feedback-box {
+      margin-top: var(--space-lg);
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      background: var(--surface-paper);
+      animation: slideIn var(--dur-short) var(--ease-out);
+    }
+
+    .feedback-box--correct {
+      background: var(--positive-surface);
+      border-left: 10px solid var(--positive);
+    }
+
+    .feedback-box--wrong {
+      background: var(--error-surface);
+      border-left: 10px solid var(--error);
+    }
+
+    .feedback-box--info {
+      background: var(--warning-surface);
+      border-left: 10px solid var(--primary-container);
+    }
+
+    .feedback-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+
+    .feedback-badge {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border: var(--border-medium);
+    }
+
+    .feedback-badge--ok {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+
+    .feedback-badge--err {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .feedback-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      margin: 0;
+    }
+
+    .feedback-body {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      max-width: 65ch;
+    }
+
+    .feedback-clue {
+      margin-top: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: 2px solid var(--outline-variant);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    /* Context Card (Etapa 2) */
+    .context-card {
+      border: var(--border-thick);
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+      margin-bottom: var(--space-lg);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    @container (max-width: 560px) {
+      .context-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .context-spec-label {
+      display: block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin-bottom: 2px;
+    }
+
+    .context-spec-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--on-surface);
+    }
+
+    .context-goal {
+      grid-column: 1 / -1;
+      padding-top: var(--space-sm);
+      border-top: var(--border-medium);
+      margin: 0;
+      font-size: 0.9375rem;
+    }
+
+    /* Adaptation Options (2A) */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .option-card {
+      width: 100%;
+      text-align: left;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow-sm);
+      background: var(--surface-paper);
+      padding: var(--space-md);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .option-card:hover:not(:disabled) {
+      transform: translate(-2px, -2px);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+    }
+
+    .option-card:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+
+    .option-card:disabled {
+      cursor: default;
+    }
+
+    .option-card--correct {
+      background: var(--positive-surface);
+      border-left: 10px solid var(--positive);
+    }
+
+    .option-card--wrong {
+      background: var(--error-surface);
+      border-left: 10px solid var(--error);
+    }
+
+    .option-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .option-letter {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 2px 8px;
+    }
+
+    .option-text {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--on-surface);
+    }
+
+    /* Channel Studio (2B — Interactive Writing Practice) */
+    .studio-panel {
+      margin-top: var(--space-lg);
+      padding-top: var(--space-lg);
+      border-top: var(--rule-heavy);
+    }
+
+    .studio-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: var(--border-medium);
+      background: var(--surface-paper);
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-width: 3px;
+      box-shadow: var(--offset-shadow-sm);
+    }
+
+    .channel-frame {
+      border: var(--border-thick);
+      background: var(--surface-paper);
+      padding: var(--space-md);
+    }
+
+    .channel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+      border-bottom: var(--border-medium);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+    }
+
+    .bauhaus-input,
+    .bauhaus-textarea {
+      width: 100%;
+      border: none;
+      border-bottom: 3px solid var(--outline);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0;
+      color: var(--on-surface);
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .bauhaus-textarea {
+      min-height: 104px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .bauhaus-input:focus,
+    .bauhaus-textarea:focus {
+      border-bottom-color: var(--tertiary);
+      background: var(--surface-paper);
+    }
+
+    .studio-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .char-hint {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Round Footer */
+    .round-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--border-thick);
+    }
+
+    /* Sidebar Progress Bars */
+    .metric-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .metric-name {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .metric-num {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-track {
+      height: 18px;
+      width: 100%;
+      border: var(--border-medium);
+      background: var(--surface-paper);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width var(--dur-long) var(--ease-out);
+      border-right: 2px solid var(--outline);
+    }
+
+    .bar-fill--blue { background: var(--data-2); }
+    .bar-fill--red { background: var(--data-1); }
+    .bar-fill--yellow { background: var(--primary-container); }
+    .bar-fill--black { background: var(--data-3); }
+
+    /* Portfolio / Log List */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .log-item {
+      border: var(--border-medium);
+      background: var(--surface-paper);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .log-item-text {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      line-height: 1.45;
+    }
+
+    .empty-state {
+      border: 2px dashed var(--outline);
+      padding: var(--space-md);
+      background: var(--surface-paper);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      margin: 0;
+    }
+
+    /* Final Summary Section */
+    .summary-panel {
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: var(--space-xl);
+    }
+
+    .summary-panel[hidden] {
+      display: none;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin: var(--space-lg) 0;
+    }
+
+    .summary-card {
+      border: var(--border-thick);
+      background: var(--surface-paper);
+      color: var(--on-surface);
+      padding: var(--space-md);
+    }
+
+    /* Source Footer */
+    .source-note {
+      border-top: var(--rule-heavy);
+      padding-top: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .locked-note {
+      border: 2px dashed var(--outline);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .masthead {
+        grid-template-columns: 1fr;
+      }
+      .masthead-actions {
+        justify-self: start;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .scoreboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .round-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .guide-grid,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .block {
+        padding: var(--space-md);
+      }
+      .scoreboard {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-sm);
+      }
+      .round-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .posture-grid,
+      .context-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- HEADER / MASTHEAD -->
+    <header class="masthead">
+      <div>
+        <span class="kicker">7º Ano • Língua Portuguesa &amp; Tecnologia</span>
+        <h1 class="title">O Jogo do <mark>Posicionamento</mark></h1>
+        <p class="lede">
+          Identifique a postura comunicativa de cada fragmento e adapte o discurso para diferentes canais e públicos — do chat entre colegas ao comunicado oficial e ao mural informativo.
+        </p>
+      </div>
+      <div class="masthead-actions">
+        <div class="masthead-card">
+          <div class="masthead-card-row">
+            <span class="stat-label">Progresso da Missão</span>
+            <strong id="progress-ratio" class="metric-num">0 / 12 textos</strong>
+          </div>
+          <div class="bar-track" aria-label="Progresso geral">
+            <div id="overall-progress-bar" class="bar-fill bar-fill--black" style="width: 0%;"></div>
+          </div>
+          <div class="masthead-card-row">
+            <button type="button" id="btn-toggle-guide" class="btn btn--sm" aria-expanded="false" aria-controls="guide-drawer" onclick="toggleGuide()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Guia de Posturas
+            </button>
+            <button type="button" id="btn-show-summary" class="btn btn--primary btn--sm" onclick="toggleSummaryPanel()">
+              Relatório Final
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- GUIA DE REFERÊNCIA RÁPIDA (COLAPSÁVEL) -->
+    <section id="guide-drawer" class="guide-drawer" hidden aria-label="Guia de Posturas e Contextos">
+      <div class="section-header-row">
+        <div>
+          <span class="kicker kicker--yellow">Referência Rápida</span>
+          <h2 class="section-title">As 3 Fichas de Postura e os 3 Canais Digitais</h2>
+        </div>
+        <button type="button" class="btn btn--sm" onclick="toggleGuide()">Fechar Guia</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-card guide-card--sustentar">
+          <h3>1. Sustentar</h3>
+          <p><strong>Apresenta dados, fatos ou evidências.</strong> Procure medições numéricas, resultados de testes, instrumentos (anemômetro, sensores) e levantamentos verificáveis.</p>
+        </div>
+        <div class="guide-card guide-card--defender">
+          <h3>2. Defender</h3>
+          <p><strong>Toma partido firme e defende tese.</strong> Procure juízos de valor, deveres, prioridades e expressões enfáticas (<em>“é inaceitável”</em>, <em>“jamais devemos”</em>, <em>“é um direito”</em>).</p>
+        </div>
+        <div class="guide-card guide-card--negociar">
+          <h3>3. Negociar</h3>
+          <p><strong>Propõe acordo ou troca de condições.</strong> Procure condições e concessões mútuas (<em>“se…”</em>, <em>“desde que…”</em>, <em>“em troca de…”</em>, <em>“que tal…”</em>).</p>
+        </div>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-card">
+          <h3>Contexto A • Chat Informal</h3>
+          <p><strong>Colega → Colega (Celular):</strong> Linguagem direta, próxima e ágil, sem perder a ideia central nem a postura do texto.</p>
+        </div>
+        <div class="guide-card">
+          <h3>Contexto B • Comunicado Formal</h3>
+          <p><strong>Representante → Direção (E-mail/Editor):</strong> Tom respeitoso, norma padrão, saudação e fecho institucionais.</p>
+        </div>
+        <div class="guide-card">
+          <h3>Contexto C • Mural Informativo</h3>
+          <p><strong>Pesquisador → Público Geral (Card Visual):</strong> Frase-síntese clara, organização visual direta e leitura rápida.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCOREBOARD -->
+    <section class="scoreboard" aria-label="Placar do jogo">
+      <div class="stat-tile stat-tile--highlight">
+        <span class="stat-label">Pontuação Total</span>
+        <div id="stat-score" class="stat-value">0 pts</div>
+        <span id="stat-score-cap" class="stat-caption">Máximo: 3.000 pts</span>
+      </div>
+      <div class="stat-tile stat-tile--accent-blue">
+        <span class="stat-label">Acertos em Posturas</span>
+        <div id="stat-posture-acc" class="stat-value">0 / 12</div>
+        <span id="stat-posture-pct" class="stat-caption">0% na 1ª tentativa</span>
+      </div>
+      <div class="stat-tile stat-tile--accent-red">
+        <span class="stat-label">Acertos em Contextos</span>
+        <div id="stat-context-acc" class="stat-value">0 / 12</div>
+        <span id="stat-context-pct" class="stat-caption">0% na 1ª tentativa</span>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-label">Sequência &amp; Autoria</span>
+        <div id="stat-streak" class="stat-value">0×</div>
+        <span id="stat-authored" class="stat-caption">0 adaptações escritas</span>
+      </div>
+    </section>
+
+    <!-- RELATÓRIO FINAL INLINE -->
+    <section id="summary-panel" class="summary-panel" hidden aria-label="Relatório Final de Desempenho">
+      <div class="section-header-row">
+        <div>
+          <span class="kicker">Diagnóstico da Partida</span>
+          <h2 id="summary-rank" class="section-title">Desempenho Geral no Jogo do Posicionamento</h2>
+        </div>
+        <button type="button" class="btn btn--sm" onclick="toggleSummaryPanel()">Voltar ao Jogo</button>
+      </div>
+      <p id="summary-message" class="lede" style="color: var(--on-primary-container);">
+        Complete as 12 rodadas para desbloquear sua análise completa de posturas e adequação de discurso.
+      </p>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <span class="stat-label">Postura mais forte</span>
+          <div id="summary-best-posture" class="stat-value">—</div>
+          <p id="summary-best-posture-note" class="stat-caption" style="margin: 4px 0 0 0;">Aguardando respostas</p>
+        </div>
+        <div class="summary-card">
+          <span class="stat-label">Canal mais dominado</span>
+          <div id="summary-best-context" class="stat-value">—</div>
+          <p id="summary-best-context-note" class="stat-caption" style="margin: 4px 0 0 0;">Aguardando respostas</p>
+        </div>
+        <div class="summary-card">
+          <span class="stat-label">Produção Digital</span>
+          <div id="summary-drafts-count" class="stat-value">0 textos</div>
+          <p class="stat-caption" style="margin: 4px 0 0 0;">Adaptações publicadas nos canais</p>
+        </div>
+      </div>
+      <div class="studio-actions">
+        <button type="button" class="btn btn--blue" onclick="exportReport()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Exportar Relatório (.TXT)
+        </button>
+        <button type="button" class="btn" onclick="toggleSummaryPanel()">Continuar Jogando</button>
+      </div>
+    </section>
+
+    <!-- MAPA DE RODADAS (01 A 12) -->
+    <nav class="round-nav-panel" aria-label="Navegação entre os 12 fragmentos de texto">
+      <div class="round-nav-header">
+        <h2 class="round-nav-title">Cartas de Texto (Rodadas 01 a 12)</h2>
+        <div class="round-legend">
+          <span><span class="legend-dot legend-dot--current"></span>Atual</span>
+          <span><span class="legend-dot legend-dot--partial"></span>Postura feita</span>
+          <span><span class="legend-dot legend-dot--done"></span>Completa</span>
+        </div>
+      </div>
+      <div id="round-grid" class="round-grid"></div>
+    </nav>
+
+    <!-- WORKSPACE PRINCIPAL -->
+    <main class="workspace">
+      <!-- COLUNA ESQUERDA: JOGO ATIVO -->
+      <div class="game-column">
+        <!-- ETAPA 1: POSTURA COMUNICATIVA -->
+        <section class="block section-open section-open--blue" aria-labelledby="etapa1-heading">
+          <div class="section-header-row">
+            <div>
+              <span class="kicker kicker--blue">Etapa 1 • Leitura e Análise</span>
+              <h2 id="etapa1-heading" class="section-title">Qual é a postura comunicativa do fragmento?</h2>
+            </div>
+            <span id="round-counter-badge" class="tag tag--black">Texto 01 de 12</span>
+          </div>
+
+          <article class="fragment-box" aria-live="polite">
+            <div class="fragment-meta">
+              <strong id="fragment-title" class="kicker" style="margin:0;">TEXTO 01 • RELATÓRIO TÉCNICO</strong>
+              <span id="fragment-status-tag" class="tag">Aguardando classificação</span>
+            </div>
+            <p id="fragment-text" class="fragment-quote"></p>
+          </article>
+
+          <div class="posture-grid" role="group" aria-label="Escolha uma ficha de postura">
+            <button type="button" id="btn-posture-sustentar" class="posture-btn posture-btn--sustentar" onclick="answerPosture('sustentar')">
+              <div class="posture-head">
+                <span class="posture-name">Sustentar</span>
+                <span class="posture-swatch posture-swatch--sustentar" aria-hidden="true"></span>
+              </div>
+              <span class="posture-desc">Apresenta dados, fatos ou evidências verificáveis.</span>
+              <span class="posture-key">Tecla [1]</span>
+            </button>
+
+            <button type="button" id="btn-posture-defender" class="posture-btn posture-btn--defender" onclick="answerPosture('defender')">
+              <div class="posture-head">
+                <span class="posture-name">Defender</span>
+                <span class="posture-swatch posture-swatch--defender" aria-hidden="true"></span>
+              </div>
+              <span class="posture-desc">Toma partido firme e defende uma tese ou princípio.</span>
+              <span class="posture-key">Tecla [2]</span>
+            </button>
+
+            <button type="button" id="btn-posture-negociar" class="posture-btn posture-btn--negociar" onclick="answerPosture('negociar')">
+              <div class="posture-head">
+                <span class="posture-name">Negociar</span>
+                <span class="posture-swatch posture-swatch--negociar" aria-hidden="true"></span>
+              </div>
+              <span class="posture-desc">Propõe acordo, concessão ou troca de condições.</span>
+              <span class="posture-key">Tecla [3]</span>
+            </button>
+          </div>
+
+          <div id="posture-feedback" class="feedback-box" hidden aria-live="polite"></div>
+        </section>
+
+        <!-- ETAPA 2: ADAPTAÇÃO DE CONTEXTO E CANAL -->
+        <section class="block section-open section-open--red" aria-labelledby="etapa2-heading">
+          <div class="section-header-row">
+            <div>
+              <span class="kicker">Etapa 2 • Adaptação de Discurso</span>
+              <h2 id="etapa2-heading" class="section-title">Adapte a ideia ao público e ao canal digital</h2>
+            </div>
+            <span id="context-badge" class="tag tag--blue">Contexto A</span>
+          </div>
+
+          <div id="context-locked-msg" class="locked-note">
+            Classifique primeiro a postura comunicativa na <strong>Etapa 1</strong> para desbloquear a carta de contexto e o estúdio de adaptação digital deste fragmento.
+          </div>
+
+          <div id="context-stage" hidden>
+            <div class="context-card">
+              <div>
+                <span class="context-spec-label">Quem fala</span>
+                <span id="ctx-speaker" class="context-spec-value">Colega de turma</span>
+              </div>
+              <div>
+                <span class="context-spec-label">Para quem</span>
+                <span id="ctx-audience" class="context-spec-value">Outro colega</span>
+              </div>
+              <div>
+                <span class="context-spec-label">Meio / Canal</span>
+                <span id="ctx-medium" class="context-spec-value">Mensagem rápida no celular</span>
+              </div>
+              <p id="ctx-goal" class="context-goal"></p>
+            </div>
+
+            <!-- 2A: Escolha da versão adequada -->
+            <div style="margin-bottom: var(--space-md);">
+              <h3 style="font-family: var(--font-headline); font-size: 1.0625rem; margin: 0 0 var(--space-sm) 0;">
+                2A. Qual adaptação preserva a postura original com o registro adequado?
+              </h3>
+              <div id="context-options" class="options-list"></div>
+              <div id="context-feedback" class="feedback-box" hidden aria-live="polite"></div>
+            </div>
+
+            <!-- 2B: Estúdio de Redação no Canal -->
+            <div class="studio-panel">
+              <div class="section-header-row" style="margin-bottom: var(--space-sm);">
+                <h3 style="font-family: var(--font-headline); font-size: 1.0625rem; margin: 0;">
+                  2B. Estúdio de Produção Digital (Bônus +50 pts)
+                </h3>
+                <span id="studio-bonus-tag" class="tag">Disponível</span>
+              </div>
+              <p style="margin: 0 0 var(--space-md) 0; font-size: 0.9rem; color: var(--on-surface-variant);">
+                Escreva a sua própria adaptação no formato do canal abaixo. Você também pode alternar entre os 3 canais para praticar o mesmo texto com outros interlocutores.
+              </p>
+
+              <div class="studio-tabs" role="tablist" aria-label="Selecionar canal digital para escrita">
+                <button type="button" role="tab" id="tab-ctx-A" class="tab-btn" aria-selected="true" onclick="selectStudioContext('A')">Contexto A • Chat</button>
+                <button type="button" role="tab" id="tab-ctx-B" class="tab-btn" aria-selected="false" onclick="selectStudioContext('B')">Contexto B • Comunicado</button>
+                <button type="button" role="tab" id="tab-ctx-C" class="tab-btn" aria-selected="false" onclick="selectStudioContext('C')">Contexto C • Mural</button>
+              </div>
+
+              <div class="channel-frame">
+                <div class="channel-bar">
+                  <span id="channel-bar-title">Mensageiro da Turma • Chat Direto</span>
+                  <span id="channel-bar-role">De: Colega → Para: Colega</span>
+                </div>
+
+                <div id="studio-subject-group" class="field-group" hidden>
+                  <label id="studio-subject-label" for="studio-subject" class="field-label">Assunto / Título do Card</label>
+                  <input type="text" id="studio-subject" class="bauhaus-input" maxlength="90" oninput="updateCharCount()">
+                </div>
+
+                <div class="field-group">
+                  <label id="studio-body-label" for="studio-body" class="field-label">Sua mensagem no chat (informal e direta)</label>
+                  <textarea id="studio-body" class="bauhaus-textarea" maxlength="420" oninput="updateCharCount()"></textarea>
+                </div>
+
+                <div class="studio-actions">
+                  <span id="studio-char-count" class="char-hint">0 / 420 caracteres</span>
+                  <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+                    <button type="button" class="btn btn--sm" onclick="insertStarterHint()">Sugestão de Início</button>
+                    <button type="button" class="btn btn--primary btn--sm" onclick="submitStudioDraft()">Publicar</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="studio-feedback" class="feedback-box" hidden aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- RODAPÉ DA RODADA -->
+          <div class="round-footer">
+            <button type="button" id="btn-prev-round" class="btn" onclick="goRound(-1)">← Anterior</button>
+            <button type="button" id="btn-next-round" class="btn btn--primary" onclick="goRound(1)">Próximo Texto →</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- COLUNA DIREITA: ACOMPANHAMENTO & REGISTRO -->
+      <aside class="sidebar-column" aria-label="Acompanhamento de acertos e produções">
+        <!-- DESEMPENHO POR POSTURA -->
+        <section class="block block--white section-open section-open--yellow">
+          <span class="kicker kicker--yellow">Acompanhamento</span>
+          <h2 class="section-title" style="margin-bottom: var(--space-md);">Acertos por Postura</h2>
+          <div class="metric-list">
+            <div class="metric-item">
+              <div class="metric-row">
+                <span class="metric-name">Sustentar (Dados)</span>
+                <span id="acc-sustentar-txt" class="metric-num">0 / 4</span>
+              </div>
+              <div class="bar-track">
+                <div id="acc-sustentar-bar" class="bar-fill bar-fill--blue" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="metric-item">
+              <div class="metric-row">
+                <span class="metric-name">Defender (Tese)</span>
+                <span id="acc-defender-txt" class="metric-num">0 / 4</span>
+              </div>
+              <div class="bar-track">
+                <div id="acc-defender-bar" class="bar-fill bar-fill--red" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="metric-item">
+              <div class="metric-row">
+                <span class="metric-name">Negociar (Acordo)</span>
+                <span id="acc-negociar-txt" class="metric-num">0 / 4</span>
+              </div>
+              <div class="bar-track">
+                <div id="acc-negociar-bar" class="bar-fill bar-fill--yellow" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DESEMPENHO POR CONTEXTO -->
+        <section class="block block--white section-open section-open--blue">
+          <span class="kicker kicker--blue">Canais Digitais</span>
+          <h2 class="section-title" style="margin-bottom: var(--space-md);">Acertos por Contexto</h2>
+          <div class="metric-list">
+            <div class="metric-item">
+              <div class="metric-row">
+                <span class="metric-name">Contexto A • Chat</span>
+                <span id="acc-ctxA-txt" class="metric-num">0 / 4</span>
+              </div>
+              <div class="bar-track">
+                <div id="acc-ctxA-bar" class="bar-fill bar-fill--blue" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="metric-item">
+              <div class="metric-row">
+                <span class="metric-name">Contexto B • Comunicado</span>
+                <span id="acc-ctxB-txt" class="metric-num">0 / 4</span>
+              </div>
+              <div class="bar-track">
+                <div id="acc-ctxB-bar" class="bar-fill bar-fill--red" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="metric-item">
+              <div class="metric-row">
+                <span class="metric-name">Contexto C • Mural</span>
+                <span id="acc-ctxC-txt" class="metric-num">0 / 4</span>
+              </div>
+              <div class="bar-track">
+                <div id="acc-ctxC-bar" class="bar-fill bar-fill--yellow" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CADERNO DE PRODUÇÕES DIGITAIS -->
+        <section class="block section-open section-open--red">
+          <div class="section-header-row" style="margin-bottom: var(--space-sm);">
+            <div>
+              <span class="kicker">Evidência Prática</span>
+              <h2 class="section-title">Caderno de Adaptações</h2>
+            </div>
+          </div>
+          <div id="drafts-list" class="log-list">
+            <p class="empty-state">
+              Nenhuma adaptação publicada ainda. Resolva a Etapa 1 e publique sua primeira mensagem no Estúdio (2B) para registrar suas produções aqui.
+            </p>
+          </div>
+          <div class="studio-actions" style="margin-top: var(--space-md);">
+            <button type="button" class="btn btn--sm" onclick="exportReport()">Exportar (.TXT)</button>
+            <button type="button" id="btn-reset-game" class="btn btn--danger btn--sm" onclick="resetGame(this)">Reiniciar Jogo</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="source-note">
+      <span>Baseado no <strong>Kit de Jogos de Português — 7º Ano (1º Bimestre): Jogo 1 — O Jogo do Posicionamento</strong> e diretrizes de integração na Área de Tecnologia.</span>
+      <span>Atalhos: teclas <strong>1</strong>, <strong>2</strong>, <strong>3</strong> para escolher postura.</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const POSTURE_LABELS = {
+      sustentar: `Sustentar`,
+      defender: `Defender`,
+      negociar: `Negociar`
+    };
+
+    const CONTEXT_DEFS = {
+      A: {
+        code: `A`,
+        title: `Contexto A • Chat Informal`,
+        speaker: `Colega de turma`,
+        audience: `Outro colega`,
+        medium: `Mensagem rápida no celular (chat)`,
+        goal: `Adapte a ideia de forma informal, direta e amigável, mantendo a postura original do fragmento.`,
+        barTitle: `Mensageiro da Turma • Chat Direto`,
+        barRole: `Colega → Outro colega`,
+        subjectLabel: ``,
+        bodyLabel: `Sua mensagem rápida no celular (tom informal e direto)`,
+        starter: {
+          sustentar: `Oi! Olha só os dados que a gente levantou agora: `,
+          defender: `Gente, falando sério sobre isso: `,
+          negociar: `E aí! Tive uma ideia pra fechar um acordo: `
+        }
+      },
+      B: {
+        code: `B`,
+        title: `Contexto B • Comunicado Formal`,
+        speaker: `Representante estudantil`,
+        audience: `Direção da escola`,
+        medium: `Comunicado formal / E-mail institucional`,
+        goal: `Adapte o conteúdo com tom respeitoso, norma padrão, saudação formal e preservação da postura.`,
+        barTitle: `Editor Institucional • E-mail à Direção`,
+        barRole: `Representante Estudantil → Direção da Escola`,
+        subjectLabel: `Assunto do Comunicado`,
+        bodyLabel: `Corpo do comunicado formal (saudação, registro padrão e fecho respeitoso)`,
+        starter: {
+          sustentar: `Prezada Direção,\n\nEncaminhamos os dados registrados pela equipe: `,
+          defender: `Prezada Direção,\n\nComo representantes estudantis, manifestamos nossa posição firme: `,
+          negociar: `Prezada Direção,\n\nGostaríamos de propor o seguinte acordo de organização: `
+        }
+      },
+      C: {
+        code: `C`,
+        title: `Contexto C • Mural Informativo`,
+        speaker: `Pesquisador`,
+        audience: `Público geral`,
+        medium: `Mural informativo (card visual)`,
+        goal: `Adapte o texto para facilitar a compreensão rápida de qualquer leitor, com destaque objetivo e linguagem acessível.`,
+        barTitle: `Mural Digital • Card Informativo`,
+        barRole: `Pesquisador → Público Geral`,
+        subjectLabel: `Título curto do card no mural`,
+        bodyLabel: `Texto informativo do card (linguagem clara e leitura rápida)`,
+        starter: {
+          sustentar: `Você sabia? Dados coletados mostram que `,
+          defender: `Por que isso importa para toda a comunidade? `,
+          negociar: `Combinado coletivo para o espaço funcionar melhor: `
+        }
+      }
+    };
+
+    const ROUNDS = [
+      {
+        id: 1,
+        title: `TEXTO 01 • RELATÓRIO TÉCNICO`,
+        text: `Os sensores da estufa registraram queda de 4 °C durante a noite. Além disso, os registros de umidade indicam que o solo manteve 62% de retenção após a chuva.`,
+        posture: `sustentar`,
+        keyPhrase: `os registros de umidade indicam`,
+        postureReason: `O fragmento apresenta dados objetivos coletados por instrumentos (“queda de 4 °C”, “62% de retenção”). Não há opinião pessoal nem proposta de troca — ele sustenta uma afirmação com evidências mensuráveis.`,
+        defaultContext: `A`,
+        options: [
+          {
+            id: `1A-ok`,
+            isCorrect: true,
+            text: `Oi! Dá uma olhada nos sensores da estufa: caiu 4 °C de madrugada e o solo segurou 62% de umidade depois da chuva.`,
+            feedback: `Perfeito! O tom ficou informal e direto para o celular (“Oi! Dá uma olhada…”, “segurou 62%”), preservando todos os dados numéricos da postura Sustentar.`
+          },
+          {
+            id: `1A-reg`,
+            isCorrect: false,
+            text: `Prezado colega de turma, venho por meio desta informar que os dispositivos sensores acusaram decréscimo térmico de 4 °C no período noturno.`,
+            feedback: `A postura continuou sendo Sustentar, mas o registro está excessivamente formal (“venho por meio desta”, “decréscimo térmico”) para um chat rápido entre colegas.`
+          },
+          {
+            id: `1A-pos`,
+            isCorrect: false,
+            text: `É um absurdo a estufa esfriar tanto à noite! A gente tem que exigir a troca dos sensores imediatamente, porque assim não dá!`,
+            feedback: `Cuidado! Esta versão mudou a postura de Sustentar (apresentar dados) para Defender (tomar partido indignado) e omitiu os números reais do relatório.`
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: `TEXTO 02 • CARTA ABERTA`,
+        text: `Não podemos adiar a abertura da biblioteca comunitária. A leitura é um direito de todos os moradores e deve ser prioridade absoluta deste conselho.`,
+        posture: `defender`,
+        keyPhrase: `A leitura é um direito de todos`,
+        postureReason: `O texto assume uma posição firme e defende uma tese (“Não podemos adiar”, “prioridade absoluta”, “é um direito de todos”), buscando convencer o leitor sobre um valor coletivo.`,
+        defaultContext: `B`,
+        options: [
+          {
+            id: `2B-ok`,
+            isCorrect: true,
+            text: `Prezada Direção, solicitamos que a abertura da biblioteca não seja adiada. Como representantes, defendemos que a leitura é um direito de todos e deve ser prioridade neste planejamento. Atenciosamente, Representação Estudantil.`,
+            feedback: `Excelente! Mantém a defesa firme da tese (“não seja adiada”, “direito de todos”, “prioridade”) com saudação, vocabulário institucional e fecho respeitoso para a Direção.`
+          },
+          {
+            id: `2B-reg`,
+            isCorrect: false,
+            text: `E aí diretoria, bora abrir logo a biblioteca! Não dá pra enrolar mais não, leitura é direito da galera toda e pronto.`,
+            feedback: `A postura de Defender está lá, mas o uso de gírias (“bora”, “enrolar”, “galera”) é inadequado para um comunicado formal enviado à Direção da escola.`
+          },
+          {
+            id: `2B-pos`,
+            isCorrect: false,
+            text: `Prezada Direção, se a biblioteca abrir na segunda-feira, os estudantes se comprometem a organizar as prateleiras no contraturno em troca do espaço.`,
+            feedback: `O tom é respeitoso, porém mudou a postura para Negociar (troca de condições), em vez de defender o princípio de que a leitura é um direito prioritário.`
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: `TEXTO 03 • REUNIÃO DE EQUIPE`,
+        text: `Se o grupo da manhã assumir a limpeza do laboratório hoje, nós assumimos o inventário amanhã e dividimos o relatório final no fim da semana.`,
+        posture: `negociar`,
+        keyPhrase: `Se o grupo da manhã assumir... nós assumimos`,
+        postureReason: `A estrutura condicional (“Se o grupo… assumir…, nós assumimos…”) deixa explícita uma proposta de acordo com divisão equilibrada de tarefas entre as equipes.`,
+        defaultContext: `A`,
+        options: [
+          {
+            id: `3A-ok`,
+            isCorrect: true,
+            text: `Pessoal da manhã, topam um combinado? Se vocês limparem o lab hoje, a gente faz o inventário amanhã e fecha o relatório juntos no fim da semana!`,
+            feedback: `Muito bem! Adaptação ágil e amigável de chat (“topam um combinado?”, “a gente faz”), preservando exatamente a troca de condições da postura Negociar.`
+          },
+          {
+            id: `3A-reg`,
+            isCorrect: false,
+            text: `Prezados integrantes do turno matutino, propomos formalmente que V. Sas. executem a higienização laboratorial hoje, cabendo a nós o inventário subsequente.`,
+            feedback: `A proposta de acordo foi mantida, mas o uso de pronomes e termos burocráticos (“V. Sas.”, “higienização laboratorial”) destoa de uma mensagem rápida entre colegas.`
+          },
+          {
+            id: `3A-pos`,
+            isCorrect: false,
+            text: `O laboratório está sujo faz três dias e o grupo da manhã nunca limpa nada! Vocês têm obrigação de limpar hoje sem reclamar.`,
+            feedback: `A linguagem é de chat, mas transformou uma negociação cooperativa em acusação/defesa unilateral, quebrando o espírito de acordo.`
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: `TEXTO 04 • MURAL DA ESCOLA`,
+        text: `É inaceitável deixar equipamentos soltos perto da escada de acesso. Cada equipe é responsável por guardar seu material antes do sinal.`,
+        posture: `defender`,
+        keyPhrase: `É inaceitável deixar equipamentos soltos`,
+        postureReason: `O adjetivo avaliativo “inaceitável” e a afirmação categórica de responsabilidade mostram uma tomada de posição firme para defender a segurança coletiva.`,
+        defaultContext: `C`,
+        options: [
+          {
+            id: `4C-ok`,
+            isCorrect: true,
+            text: `ATENÇÃO NO ACESSO: Escada livre é segurança para todos! Não deixem equipamentos soltos na passagem — cada equipe deve guardar seu material antes do sinal.`,
+            feedback: `Ótima escolha! Para o mural público, a mensagem ficou visualmente escaneável e compreensível de imediato, mantendo a defesa firme da regra e da segurança.`
+          },
+          {
+            id: `4C-reg`,
+            isCorrect: false,
+            text: `Miga, pelo amor, quase tropecei num cabo ali na escada kkk guarda essas coisas antes do sinal senão vai dar ruim!`,
+            feedback: `Esse texto parece um desabafo privado de WhatsApp, não um card informativo de mural para o público geral compreender rapidamente.`
+          },
+          {
+            id: `4C-pos`,
+            isCorrect: false,
+            text: `Levantamento do corredor: às 11h40 havia 3 caixas e 2 cabos de 5 metros próximos ao degrau inferior da escada principal.`,
+            feedback: `Isso transformou uma defesa firme de conduta em um relatório puramente descritivo de dados (Sustentar), perdendo o posicionamento crítico.`
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: `TEXTO 05 • DIÁRIO DE CAMPO`,
+        text: `Testamos três tipos de filtro na água da cisterna. Apenas o filtro de carvão ativado reduziu a turbidez em todas as amostras coletadas.`,
+        posture: `sustentar`,
+        keyPhrase: `Apenas o filtro de carvão ativado reduziu`,
+        postureReason: `A conclusão apoia-se em um experimento comparado (“testamos três tipos”) e em resultados observados em “todas as amostras coletadas” — marca típica de Sustentar com evidências.`,
+        defaultContext: `C`,
+        options: [
+          {
+            id: `5C-ok`,
+            isCorrect: true,
+            text: `RESULTADO DE TESTE NA CISTERNA: Entre 3 filtros avaliados, só o de carvão ativado reduziu a turbidez da água em 100% das amostras coletadas.`,
+            feedback: `Excelente síntese de mural! Destaca o fato comprovado pelo teste com clareza para o público geral, mantendo intacta a postura de Sustentar.`
+          },
+          {
+            id: `5C-reg`,
+            isCorrect: false,
+            text: `Vossa Senhoria verificará nos anexos do diário experimental que os ensaios comparativos apontaram eficácia exclusiva do elemento filtrante carbonífero.`,
+            feedback: `Linguagem excessivamente jurídica e rebuscada. Um mural informativo (Contexto C) precisa facilitar a leitura rápida do público geral.`
+          },
+          {
+            id: `5C-pos`,
+            isCorrect: false,
+            text: `Se você ajudar a limpar a cisterna hoje, a equipe cede dois filtros de carvão ativado para o canteiro da sua turma.`,
+            feedback: `Alterou totalmente a postura para Negociar (troca de favores/recursos), apagando o resultado científico das amostras.`
+          }
+        ]
+      },
+      {
+        id: 6,
+        title: `TEXTO 06 • ACORDO DE TURNOS`,
+        text: `Podemos reduzir o tempo de uso do rádio de 40 para 30 minutos por grupo, desde que cada equipe entregue o resumo escrito ao terminar.`,
+        posture: `negociar`,
+        keyPhrase: `Podemos reduzir... desde que`,
+        postureReason: `A locução conjuntiva “desde que” estabelece uma condição clara para a concessão (“Podemos reduzir… para 30 minutos”), caracterizando a postura Negociar.`,
+        defaultContext: `B`,
+        options: [
+          {
+            id: `6B-ok`,
+            isCorrect: true,
+            text: `Prezada Direção, propomos ajustar o uso do rádio de 40 para 30 minutos por grupo, com a condição de que cada equipe entregue o resumo escrito ao final do turno. Atenciosamente, Representação Estudantil.`,
+            feedback: `Muito bom! O acordo condicional (“com a condição de que…”) foi mantido com clareza, e o registro formal respeita a Direção da escola.`
+          },
+          {
+            id: `6B-reg`,
+            isCorrect: false,
+            text: `Fala diretora! Fechou então: 30 min de rádio pra cada grupo, beleza? Mas só se a galera entregar o resuminho depois.`,
+            feedback: `A ideia de negociação está certa, porém as gírias (“Fala diretora!”, “beleza?”, “galera”) quebram o decoro exigido num comunicado à Direção.`
+          },
+          {
+            id: `6B-pos`,
+            isCorrect: false,
+            text: `Prezada Direção, o rádio foi usado por 40 minutos em 4 turnos, totalizando 160 minutos de operação contínua hoje.`,
+            feedback: `Essa opção apresenta apenas números de uso (Sustentar), eliminando a proposta de acordo de turnos.`
+          }
+        ]
+      },
+      {
+        id: 7,
+        title: `TEXTO 07 • BOLETIM CLIMÁTICO`,
+        text: `As medições de vento na torre leste subiram de 18 km/h para 34 km/h em duas horas, conforme mostra o anemômetro do setor norte.`,
+        posture: `sustentar`,
+        keyPhrase: `conforme mostra o anemômetro`,
+        postureReason: `O trecho cita valores numéricos precisos (18 km/h para 34 km/h em duas horas) e indica a fonte técnica da medição (“anemômetro do setor norte”).`,
+        defaultContext: `C`,
+        options: [
+          {
+            id: `7C-ok`,
+            isCorrect: true,
+            text: `BOLETIM DO VENTO: O anemômetro do setor norte registrou aumento rápido na torre leste — a velocidade subiu de 18 km/h para 34 km/h em apenas 2 horas.`,
+            feedback: `Acertou em cheio! Transformou o dado técnico em card informativo claro para qualquer visitante do mural, preservando números e instrumento de medição.`
+          },
+          {
+            id: `7C-reg`,
+            isCorrect: false,
+            text: `Mano, tá ventando demais aqui na torre leste!! Quase voou meu boné, deve tá uns trinta e tantos por hora já!`,
+            feedback: `Além de informal demais para um pesquisador falando ao público no mural, trocou a medição exata do anemômetro por um chute (“uns trinta e tantos”).`
+          },
+          {
+            id: `7C-pos`,
+            isCorrect: false,
+            text: `É inadmissível que a torre leste opere com vento forte; devemos interditar o pátio imediatamente por decisão nossa.`,
+            feedback: `Mudou de Sustentar (informar medições) para Defender (impor uma decisão categórica sem citar os dados).`
+          }
+        ]
+      },
+      {
+        id: 8,
+        title: `TEXTO 08 • EDITORIAL`,
+        text: `Preservar os cadernos antigos não é nostalgia: é garantir que as próximas gerações compreendam como superamos os primeiros desafios.`,
+        posture: `defender`,
+        keyPhrase: `Preservar os cadernos antigos não é nostalgia`,
+        postureReason: `O fragmento refuta uma visão simplista (“não é nostalgia”) para defender uma tese sobre o valor histórico e formativo dos arquivos.`,
+        defaultContext: `B`,
+        options: [
+          {
+            id: `8B-ok`,
+            isCorrect: true,
+            text: `Prezada Direção, defendemos a preservação dos cadernos antigos do arquivo escolar. Não se trata de nostalgia, mas de garantir às futuras turmas a memória de como superamos os primeiros desafios. Atenciosamente, Representação Estudantil.`,
+            feedback: `Excelente! Preserva a tese argumentativa do editorial com elegância, vocabulário formal e endereçamento correto à Direção.`
+          },
+          {
+            id: `8B-reg`,
+            isCorrect: false,
+            text: `Oi Direção, não joga fora os cadernos velhos não! Eles contam nossa história e a galera nova precisa ver isso.`,
+            feedback: `A tese de defesa permanece, mas o tom coloquial (“não joga fora”, “galera nova”) não condiz com um comunicado oficial de representante estudantil.`
+          },
+          {
+            id: `8B-pos`,
+            isCorrect: false,
+            text: `Prezada Direção, se a escola liberar uma estante no corredor, nós doamos três caixas plásticas em troca da chave do arquivo.`,
+            feedback: `Transformou uma defesa de princípio (Defender) em uma permuta material (Negociar).`
+          }
+        ]
+      },
+      {
+        id: 9,
+        title: `TEXTO 09 • TROCA DE RECURSOS`,
+        text: `Cedo duas lanternas recarregáveis para o setor sul em troca de três rolos de fita isolante e acesso ao carregador rápido.`,
+        posture: `negociar`,
+        keyPhrase: `Cedo duas lanternas... em troca de`,
+        postureReason: `A expressão “em troca de” explicita uma permuta direta de recursos entre setores, marca inconfundível da postura Negociar.`,
+        defaultContext: `A`,
+        options: [
+          {
+            id: `9A-ok`,
+            isCorrect: true,
+            text: `E aí, pessoal do setor sul! Passo 2 lanternas recarregáveis pra vocês agora se rolarem 3 fitas isolantes e um tempinho no carregador rápido. Topam?`,
+            feedback: `Perfeito! Traduziu a permuta para uma mensagem natural e rápida de chat entre colegas, mantendo exatamente os itens e a condição de troca.`
+          },
+          {
+            id: `9A-reg`,
+            isCorrect: false,
+            text: `À equipe do Setor Sul: formalizamos a cessão temporária de duas unidades de iluminação portátil mediante contrapartida de três rolos isolantes.`,
+            feedback: `Parece um ofício de cartório! Num chat rápido entre colegas (Contexto A), a comunicação deve ser direta e próxima.`
+          },
+          {
+            id: `9A-pos`,
+            isCorrect: false,
+            text: `Temos exatamente 2 lanternas recarregáveis no estoque e o setor sul possui 3 rolos de fita isolante catalogados.`,
+            feedback: `Virou apenas um inventário factual (Sustentar), retirando a proposta de troca.`
+          }
+        ]
+      },
+      {
+        id: 10,
+        title: `TEXTO 10 • PRONUNCIAMENTO`,
+        text: `Jamais devemos ignorar os alertas de manutenção preventiva; negligenciar o sistema hoje significa enfrentar falhas graves amanhã.`,
+        posture: `defender`,
+        keyPhrase: `Jamais devemos ignorar os alertas`,
+        postureReason: `O advérbio categórico “Jamais” somado ao verbo de obrigação “devemos” e à tese de causa e consequência defendem com firmeza uma postura preventiva.`,
+        defaultContext: `A`,
+        options: [
+          {
+            id: `10A-ok`,
+            isCorrect: true,
+            text: `Gente, sério mesmo: a gente não pode ignorar nenhum alerta de manutenção hoje! Se deixar pra depois, amanhã o sistema trava todo.`,
+            feedback: `Mandou bem! Adaptou o tom firme de Defender para uma conversa direta de celular entre colegas, preservando o alerta de responsabilidade.`
+          },
+          {
+            id: `10A-reg`,
+            isCorrect: false,
+            text: `Prezados pares discentes, é imperativo jamais negligenciarmos as notificações preventivas sob pena de colapso sistêmico ulterior.`,
+            feedback: `Linguagem excessivamente rebuscada (“pares discentes”, “colapso sistêmico ulterior”) para um bate-papo rápido entre colegas.`
+          },
+          {
+            id: `10A-pos`,
+            isCorrect: false,
+            text: `Se você olhar os alertas do painel hoje, eu limpo a bancada amanhã no seu lugar.`,
+            feedback: `Trocou a defesa firme da manutenção preventiva (Defender) por uma troca pessoal de tarefas (Negociar).`
+          }
+        ]
+      },
+      {
+        id: 11,
+        title: `TEXTO 11 • NOTA DE PESQUISA`,
+        text: `Dos 50 exemplares catalogados no arquivo, 38 estão legíveis e 12 apresentam páginas coladas pela umidade.`,
+        posture: `sustentar`,
+        keyPhrase: `Dos 50 exemplares catalogados... 38 estão legíveis`,
+        postureReason: `O fragmento apresenta exclusivamente dados quantitativos verificados no inventário (50 no total, 38 legíveis e 12 danificados), sustentando um diagnóstico factual.`,
+        defaultContext: `B`,
+        options: [
+          {
+            id: `11B-ok`,
+            isCorrect: true,
+            text: `Prezada Direção, apresentamos o levantamento do arquivo: dos 50 exemplares catalogados, 38 encontram-se legíveis e 12 apresentam páginas coladas pela umidade. Atenciosamente, Representação Estudantil.`,
+            feedback: `Excelente! Preservou com rigor os números do diagnóstico (Sustentar) dentro de um comunicado formal claro e respeitoso para a Direção.`
+          },
+          {
+            id: `11B-reg`,
+            isCorrect: false,
+            text: `Diretoria, olha a situação: de 50 livros, 12 já melaram tudo com a umidade, só 38 dão pra ler de boa.`,
+            feedback: `Embora mantenha os números corretos, as expressões “melaram tudo” e “dão pra ler de boa” são informais demais para o Contexto B.`
+          },
+          {
+            id: `11B-pos`,
+            isCorrect: false,
+            text: `Prezada Direção, é uma vergonha o arquivo estar abandonado e exigimos a reforma imediata da sala antes do fim do mês.`,
+            feedback: `Abandonou os dados da pesquisa (Sustentar) e adotou uma postura de reivindicação indignada (Defender).`
+          }
+        ]
+      },
+      {
+        id: 12,
+        title: `TEXTO 12 • PROPOSTA DE HORÁRIO`,
+        text: `Que tal fazermos a revisão coletiva às 15h, em vez das 14h, para que todos terminem a organização das mesas com calma?`,
+        posture: `negociar`,
+        keyPhrase: `Que tal fazermos... para que todos`,
+        postureReason: `A pergunta sugestiva (“Que tal fazermos… em vez das 14h…”) busca conciliar horários para beneficiar todos os envolvidos, configurando uma negociação.`,
+        defaultContext: `C`,
+        options: [
+          {
+            id: `12C-ok`,
+            isCorrect: true,
+            text: `PROPOSTA DE NOVO HORÁRIO: Que tal mover a revisão coletiva das 14h para as 15h? Assim todos organizam as mesas com calma antes de começar. Deixe seu voto abaixo!`,
+            feedback: `Muito bom! Adaptou a proposta conciliatória para um card de mural acessível ao público geral, deixando claro o horário sugerido e o benefício coletivo.`
+          },
+          {
+            id: `12C-reg`,
+            isCorrect: false,
+            text: `Excelentíssima Diretoria Executiva, vimos requerer deferimento de alteração cronológica da sessão revisional para as quinze horas.`,
+            feedback: `Vocabulário burocrático inadequado para um mural informativo aberto ao público (Contexto C), que pede leitura rápida e direta.`
+          },
+          {
+            id: `12C-pos`,
+            isCorrect: false,
+            text: `AVISO: A revisão foi mudada para as 15h e quem não terminar a arrumação das mesas até lá ficará sem nota.`,
+            feedback: `Substituiu a negociação aberta (“Que tal…”) por uma imposição autoritária, alterando completamente a postura.`
+          }
+        ]
+      }
+    ];
+
+    /* Application State */
+    let appState = {
+      currentRoundIndex: 0,
+      postureAnswers: {},   // roundId -> { firstTryCorrect, solved, attempts, lastChoice }
+      contextAnswers: {},   // roundId -> { firstTryCorrect, solved, attempts, lastChoice }
+      studioDrafts: [],     // [{ id, roundId, roundTitle, posture, contextCode, subject, body, feedbackTitle, bonusAwarded }]
+      streak: 0,
+      bestStreak: 0,
+      studioContextTab: `A`,
+      showSummary: false
+    };
+
+    let guideOpen = false;
+
+    function createDefaultState() {
+      return {
+        currentRoundIndex: 0,
+        postureAnswers: {},
+        contextAnswers: {},
+        studioDrafts: [],
+        streak: 0,
+        bestStreak: 0,
+        studioContextTab: ROUNDS[0].defaultContext,
+        showSummary: false
+      };
+    }
+
+    async function saveState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        /* Fail silently if host storage unavailable */
+      }
+    }
+
+    function calculateScore() {
+      let score = 0;
+      for (const round of ROUNDS) {
+        const p = appState.postureAnswers[round.id];
+        if (p && p.solved) {
+          score += p.firstTryCorrect ? 100 : 50;
+        }
+        const c = appState.contextAnswers[round.id];
+        if (c && c.solved) {
+          score += c.firstTryCorrect ? 100 : 50;
+        }
+      }
+      const bonusRounds = new Set();
+      for (const d of appState.studioDrafts) {
+        if (d.bonusAwarded && !bonusRounds.has(d.roundId)) {
+          bonusRounds.add(d.roundId);
+          score += 50;
+        }
+      }
+      return score;
+    }
+
+    function getCompletedCount() {
+      let count = 0;
+      for (const round of ROUNDS) {
+        const p = appState.postureAnswers[round.id];
+        const c = appState.contextAnswers[round.id];
+        if (p && p.solved && c && c.solved) {
+          count++;
+        }
+      }
+      return count;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function highlightPhraseInText(text, keyPhrase) {
+      const safeText = escapeHtml(text);
+      if (!keyPhrase) return safeText;
+      if (keyPhrase.includes(`...`)) {
+        const parts = keyPhrase.split(`...`).map(s => s.trim()).filter(Boolean);
+        let result = safeText;
+        for (const part of parts) {
+          const safePart = escapeHtml(part);
+          const idx = result.toLowerCase().indexOf(safePart.toLowerCase());
+          if (idx !== -1) {
+            const matched = result.slice(idx, idx + safePart.length);
+            result = result.slice(0, idx) + `<mark>` + matched + `</mark>` + result.slice(idx + safePart.length);
+          }
+        }
+        return result;
+      }
+      const safeKey = escapeHtml(keyPhrase);
+      const idx = safeText.toLowerCase().indexOf(safeKey.toLowerCase());
+      if (idx === -1) return safeText;
+      const matched = safeText.slice(idx, idx + safeKey.length);
+      return safeText.slice(0, idx) + `<mark>` + matched + `</mark>` + safeText.slice(idx + safeKey.length);
+    }
+
+    function renderRoundGrid() {
+      const grid = document.getElementById(`round-grid`);
+      if (!grid) return;
+      grid.innerHTML = ``;
+      ROUNDS.forEach((r, idx) => {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `round-btn`;
+        const p = appState.postureAnswers[r.id];
+        const c = appState.contextAnswers[r.id];
+        if (p && p.solved && c && c.solved) {
+          btn.classList.add(`round-btn--done`);
+        } else if (p && p.solved) {
+          btn.classList.add(`round-btn--partial`);
+        }
+        if (idx === appState.currentRoundIndex) {
+          btn.setAttribute(`aria-current`, `step`);
+        }
+        const num = String(r.id).padStart(2, `0`);
+        btn.textContent = num;
+        btn.setAttribute(`aria-label`, `Ir para Texto ${num}: ${r.title}`);
+        btn.onclick = function () {
+          jumpToRound(idx);
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderScoreboardAndSidebar() {
+      const score = calculateScore();
+      const completed = getCompletedCount();
+      const pctOverall = Math.round((completed / ROUNDS.length) * 100);
+
+      const scoreEl = document.getElementById(`stat-score`);
+      if (scoreEl) scoreEl.textContent = `${score} pts`;
+
+      const progRatio = document.getElementById(`progress-ratio`);
+      if (progRatio) progRatio.textContent = `${completed} / ${ROUNDS.length} textos`;
+
+      const progBar = document.getElementById(`overall-progress-bar`);
+      if (progBar) progBar.style.width = `${pctOverall}%`;
+
+      let postureFirst = 0;
+      let postureSolved = 0;
+      let contextFirst = 0;
+      let contextSolved = 0;
+
+      const byPosture = {
+        sustentar: { total: 0, correct: 0 },
+        defender: { total: 0, correct: 0 },
+        negociar: { total: 0, correct: 0 }
+      };
+      const byContext = {
+        A: { total: 0, correct: 0 },
+        B: { total: 0, correct: 0 },
+        C: { total: 0, correct: 0 }
+      };
+
+      for (const r of ROUNDS) {
+        byPosture[r.posture].total++;
+        byContext[r.defaultContext].total++;
+
+        const p = appState.postureAnswers[r.id];
+        if (p && p.solved) {
+          postureSolved++;
+          if (p.firstTryCorrect) {
+            postureFirst++;
+            byPosture[r.posture].correct++;
+          }
+        }
+        const c = appState.contextAnswers[r.id];
+        if (c && c.solved) {
+          contextSolved++;
+          if (c.firstTryCorrect) {
+            contextFirst++;
+            byContext[r.defaultContext].correct++;
+          }
+        }
+      }
+
+      const pAccEl = document.getElementById(`stat-posture-acc`);
+      if (pAccEl) pAccEl.textContent = `${postureFirst} / ${ROUNDS.length}`;
+      const pPctEl = document.getElementById(`stat-posture-pct`);
+      if (pPctEl) {
+        const pPct = postureSolved > 0 ? Math.round((postureFirst / ROUNDS.length) * 100) : 0;
+        pPctEl.textContent = `${pPct}% na 1ª tentativa (${postureSolved} feitas)`;
+      }
+
+      const cAccEl = document.getElementById(`stat-context-acc`);
+      if (cAccEl) cAccEl.textContent = `${contextFirst} / ${ROUNDS.length}`;
+      const cPctEl = document.getElementById(`stat-context-pct`);
+      if (cPctEl) {
+        const cPct = contextSolved > 0 ? Math.round((contextFirst / ROUNDS.length) * 100) : 0;
+        cPctEl.textContent = `${cPct}% na 1ª tentativa (${contextSolved} feitas)`;
+      }
+
+      const streakEl = document.getElementById(`stat-streak`);
+      if (streakEl) streakEl.textContent = `${appState.streak}×`;
+      const authoredEl = document.getElementById(`stat-authored`);
+      if (authoredEl) {
+        const n = appState.studioDrafts.length;
+        authoredEl.textContent = `${n} ${n === 1 ? `adaptação escrita` : `adaptações escritas`} (recorde ${appState.bestStreak}×)`;
+      }
+
+      /* Sidebar bars */
+      updateBar(`acc-sustentar`, byPosture.sustentar.correct, byPosture.sustentar.total);
+      updateBar(`acc-defender`, byPosture.defender.correct, byPosture.defender.total);
+      updateBar(`acc-negociar`, byPosture.negociar.correct, byPosture.negociar.total);
+      updateBar(`acc-ctxA`, byContext.A.correct, byContext.A.total);
+      updateBar(`acc-ctxB`, byContext.B.correct, byContext.B.total);
+      updateBar(`acc-ctxC`, byContext.C.correct, byContext.C.total);
+
+      renderDraftsList();
+      renderSummaryContent(score, completed, byPosture, byContext);
+    }
+
+    function updateBar(prefix, val, total) {
+      const txt = document.getElementById(`${prefix}-txt`);
+      const bar = document.getElementById(`${prefix}-bar`);
+      if (txt) txt.textContent = `${val} / ${total}`;
+      if (bar) {
+        const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+        bar.style.width = `${pct}%`;
+      }
+    }
+
+    function renderDraftsList() {
+      const list = document.getElementById(`drafts-list`);
+      if (!list) return;
+      if (!appState.studioDrafts.length) {
+        list.innerHTML = `<p class="empty-state">Nenhuma adaptação publicada ainda. Resolva a Etapa 1 e publique sua primeira mensagem no Estúdio (2B) para registrar suas produções aqui.</p>`;
+        return;
+      }
+      list.innerHTML = ``;
+      const reversed = [...appState.studioDrafts].reverse();
+      for (const draft of reversed) {
+        const item = document.createElement(`article`);
+        item.className = `log-item`;
+        const ctxName = draft.contextCode === `A` ? `Chat` : draft.contextCode === `B` ? `Comunicado` : `Mural`;
+        const subjHtml = draft.subject ? `<div><strong>${escapeHtml(draft.subject)}</strong></div>` : ``;
+        item.innerHTML = `
+          <div class="log-item-head">
+            <span>Texto ${String(draft.roundId).padStart(2, `0`)} • ${escapeHtml(ctxName)}</span>
+            <span class="tag" style="padding: 1px 6px;">${escapeHtml(POSTURE_LABELS[draft.posture])}</span>
+          </div>
+          ${subjHtml}
+          <p class="log-item-text">${escapeHtml(draft.body)}</p>
+        `;
+        list.appendChild(item);
+      }
+    }
+
+    function renderSummaryContent(score, completed, byPosture, byContext) {
+      const rankEl = document.getElementById(`summary-rank`);
+      const msgEl = document.getElementById(`summary-message`);
+      const bestPostureEl = document.getElementById(`summary-best-posture`);
+      const bestPostureNote = document.getElementById(`summary-best-posture-note`);
+      const bestContextEl = document.getElementById(`summary-best-context`);
+      const bestContextNote = document.getElementById(`summary-best-context-note`);
+      const draftsCountEl = document.getElementById(`summary-drafts-count`);
+
+      let rank = `Estrategista Iniciante`;
+      if (completed === 12 && score >= 2400) {
+        rank = `Mestre do Posicionamento & Adaptação`;
+      } else if (completed >= 8 || score >= 1600) {
+        rank = `Articulador de Discursos`;
+      } else if (completed >= 4 || score >= 600) {
+        rank = `Explorador de Contextos`;
+      }
+      if (rankEl) rankEl.textContent = `${rank} • ${score} pts`;
+
+      if (msgEl) {
+        if (completed < ROUNDS.length) {
+          msgEl.textContent = `Você completou ${completed} de ${ROUNDS.length} rodadas até agora. Continue avançando pelos fragmentos para consolidar seu domínio das 3 posturas e dos 3 canais.`;
+        } else {
+          msgEl.textContent = `Parabéns! Você concluiu todos os 12 fragmentos do Jogo do Posicionamento, analisando dados, teses e acordos em diferentes canais digitais.`;
+        }
+      }
+
+      /* Best posture */
+      const pEntries = Object.entries(byPosture).sort((a, b) => b[1].correct - a[1].correct);
+      if (bestPostureEl && bestPostureNote) {
+        const topP = pEntries[0];
+        if (topP[1].correct === 0) {
+          bestPostureEl.textContent = `—`;
+          bestPostureNote.textContent = `Nenhuma postura acertada de primeira ainda.`;
+        } else {
+          bestPostureEl.textContent = POSTURE_LABELS[topP[0]];
+          bestPostureNote.textContent = `${topP[1].correct} de ${topP[1].total} acertos na 1ª tentativa`;
+        }
+      }
+
+      /* Best context */
+      const cEntries = Object.entries(byContext).sort((a, b) => b[1].correct - a[1].correct);
+      if (bestContextEl && bestContextNote) {
+        const topC = cEntries[0];
+        if (topC[1].correct === 0) {
+          bestContextEl.textContent = `—`;
+          bestContextNote.textContent = `Nenhum contexto acertado de primeira ainda.`;
+        } else {
+          const label = topC[0] === `A` ? `Contexto A (Chat)` : topC[0] === `B` ? `Contexto B (Comunicado)` : `Contexto C (Mural)`;
+          bestContextEl.textContent = label;
+          bestContextNote.textContent = `${topC[1].correct} de ${topC[1].total} acertos na 1ª tentativa`;
+        }
+      }
+
+      if (draftsCountEl) {
+        const dCount = appState.studioDrafts.length;
+        draftsCountEl.textContent = `${dCount} ${dCount === 1 ? `texto` : `textos`}`;
+      }
+    }
+
+    function renderActiveRound() {
+      const round = ROUNDS[appState.currentRoundIndex];
+      if (!round) return;
+
+      const pState = appState.postureAnswers[round.id] || { solved: false, attempts: 0, firstTryCorrect: false, lastChoice: null };
+      const cState = appState.contextAnswers[round.id] || { solved: false, attempts: 0, firstTryCorrect: false, lastChoice: null };
+
+      const counterBadge = document.getElementById(`round-counter-badge`);
+      if (counterBadge) counterBadge.textContent = `Texto ${String(round.id).padStart(2, `0`)} de ${ROUNDS.length}`;
+
+      const fragTitle = document.getElementById(`fragment-title`);
+      if (fragTitle) fragTitle.textContent = round.title;
+
+      const fragText = document.getElementById(`fragment-text`);
+      if (fragText) {
+        if (pState.solved) {
+          fragText.innerHTML = `“${highlightPhraseInText(round.text, round.keyPhrase)}”`;
+        } else {
+          fragText.textContent = `“${round.text}”`;
+        }
+      }
+
+      const statusTag = document.getElementById(`fragment-status-tag`);
+      if (statusTag) {
+        if (pState.solved && cState.solved) {
+          statusTag.className = `tag tag--green`;
+          statusTag.textContent = `Rodada concluída`;
+        } else if (pState.solved) {
+          statusTag.className = `tag tag--blue`;
+          statusTag.textContent = `Postura identificada: ${POSTURE_LABELS[round.posture]}`;
+        } else {
+          statusTag.className = `tag`;
+          statusTag.textContent = `Aguardando classificação`;
+        }
+      }
+
+      /* Posture Buttons */
+      const postures = [`sustentar`, `defender`, `negociar`];
+      for (const pos of postures) {
+        const btn = document.getElementById(`btn-posture-${pos}`);
+        if (!btn) continue;
+        btn.classList.remove(`posture-btn--selected-correct`, `posture-btn--selected-wrong`);
+        btn.disabled = pState.solved;
+        if (pState.solved && pos === round.posture) {
+          btn.classList.add(`posture-btn--selected-correct`);
+        } else if (!pState.solved && pState.lastChoice === pos) {
+          btn.classList.add(`posture-btn--selected-wrong`);
+        }
+      }
+
+      /* Posture Feedback */
+      const pFeed = document.getElementById(`posture-feedback`);
+      if (pFeed) {
+        if (pState.solved) {
+          pFeed.hidden = false;
+          pFeed.className = `feedback-box feedback-box--correct`;
+          const ptsLabel = pState.firstTryCorrect ? `+100 pts na 1ª tentativa` : `+50 pts após revisão`;
+          pFeed.innerHTML = `
+            <div class="feedback-head">
+              <span class="feedback-badge feedback-badge--ok">Correto • ${ptsLabel}</span>
+              <h3 class="feedback-title">Postura: ${escapeHtml(POSTURE_LABELS[round.posture])}</h3>
+            </div>
+            <p class="feedback-body">${escapeHtml(round.postureReason)}</p>
+            <p class="feedback-clue"><strong>Frase-chave destacada no texto:</strong> “${escapeHtml(round.keyPhrase)}”</p>
+          `;
+        } else if (pState.lastChoice) {
+          pFeed.hidden = false;
+          pFeed.className = `feedback-box feedback-box--wrong`;
+          const hint = getWrongPostureHint(pState.lastChoice);
+          pFeed.innerHTML = `
+            <div class="feedback-head">
+              <span class="feedback-badge feedback-badge--err">Tente novamente</span>
+              <h3 class="feedback-title">Não é ${escapeHtml(POSTURE_LABELS[pState.lastChoice])}</h3>
+            </div>
+            <p class="feedback-body">${escapeHtml(hint)}</p>
+          `;
+        } else {
+          pFeed.hidden = true;
+          pFeed.innerHTML = ``;
+        }
+      }
+
+      /* Etapa 2: Contexto */
+      const ctxLocked = document.getElementById(`context-locked-msg`);
+      const ctxStage = document.getElementById(`context-stage`);
+      const ctxBadge = document.getElementById(`context-badge`);
+      const ctxDef = CONTEXT_DEFS[round.defaultContext];
+
+      if (ctxBadge) ctxBadge.textContent = ctxDef.title;
+
+      if (!pState.solved) {
+        if (ctxLocked) ctxLocked.hidden = false;
+        if (ctxStage) ctxStage.hidden = true;
+      } else {
+        if (ctxLocked) ctxLocked.hidden = true;
+        if (ctxStage) ctxStage.hidden = false;
+
+        const speakerEl = document.getElementById(`ctx-speaker`);
+        const audienceEl = document.getElementById(`ctx-audience`);
+        const mediumEl = document.getElementById(`ctx-medium`);
+        const goalEl = document.getElementById(`ctx-goal`);
+
+        if (speakerEl) speakerEl.textContent = ctxDef.speaker;
+        if (audienceEl) audienceEl.textContent = ctxDef.audience;
+        if (mediumEl) mediumEl.textContent = ctxDef.medium;
+        if (goalEl) goalEl.innerHTML = `<strong>Objetivo no canal:</strong> ${escapeHtml(ctxDef.goal)}`;
+
+        renderContextOptions(round, cState);
+        renderStudioChannel();
+      }
+
+      /* Prev / Next buttons */
+      const prevBtn = document.getElementById(`btn-prev-round`);
+      const nextBtn = document.getElementById(`btn-next-round`);
+      if (prevBtn) prevBtn.disabled = appState.currentRoundIndex === 0;
+      if (nextBtn) {
+        if (appState.currentRoundIndex === ROUNDS.length - 1) {
+          nextBtn.textContent = `Ver Relatório Final`;
+        } else {
+          nextBtn.textContent = `Próximo Texto →`;
+        }
+      }
+    }
+
+    function getWrongPostureHint(chosen) {
+      if (chosen === `sustentar`) {
+        return `Para ser Sustentar, o texto precisa apresentar dados numéricos, medições ou fatos verificáveis. Releia o fragmento observando se ele defende um ponto de vista ou propõe uma condição de acordo.`;
+      }
+      if (chosen === `defender`) {
+        return `Para ser Defender, o texto deve tomar partido firme ou defender uma tese de valor. Observe se o autor está apenas mostrando medições/fatos ou propondo uma troca condicional.`;
+      }
+      return `Para ser Negociar, o texto precisa propor um acordo, concessão ou troca entre partes (“se…”, “desde que…”, “em troca de…”). Releia para ver se o foco está em dados ou em defender uma tese.`;
+    }
+
+    function renderContextOptions(round, cState) {
+      const container = document.getElementById(`context-options`);
+      const feedbackBox = document.getElementById(`context-feedback`);
+      if (!container) return;
+
+      container.innerHTML = ``;
+      const letters = [`A`, `B`, `C`];
+      let selectedObj = null;
+
+      round.options.forEach((opt, idx) => {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `option-card`;
+        btn.disabled = cState.solved;
+
+        if (cState.solved && opt.isCorrect) {
+          btn.classList.add(`option-card--correct`);
+        } else if (cState.lastChoice === opt.id && !opt.isCorrect) {
+          btn.classList.add(`option-card--wrong`);
+        }
+
+        if (cState.lastChoice === opt.id) {
+          selectedObj = opt;
+        }
+
+        let badgeText = `Opção ${letters[idx]}`;
+        if (cState.solved && opt.isCorrect) badgeText += ` • Adequada`;
+        if (cState.lastChoice === opt.id && !opt.isCorrect) badgeText += ` • Inadequada`;
+
+        btn.innerHTML = `
+          <div class="option-header">
+            <span class="option-letter">${badgeText}</span>
+          </div>
+          <p class="option-text">“${escapeHtml(opt.text)}”</p>
+        `;
+
+        btn.onclick = function () {
+          answerContextOption(opt.id);
+        };
+        container.appendChild(btn);
+      });
+
+      if (feedbackBox) {
+        if (selectedObj) {
+          feedbackBox.hidden = false;
+          if (selectedObj.isCorrect) {
+            const ptsLabel = cState.firstTryCorrect ? `+100 pts na 1ª tentativa` : `+50 pts após revisão`;
+            feedbackBox.className = `feedback-box feedback-box--correct`;
+            feedbackBox.innerHTML = `
+              <div class="feedback-head">
+                <span class="feedback-badge feedback-badge--ok">Adaptação Adequada • ${ptsLabel}</span>
+                <h3 class="feedback-title">Postura e registro alinhados!</h3>
+              </div>
+              <p class="feedback-body">${escapeHtml(selectedObj.feedback)}</p>
+            `;
+          } else {
+            feedbackBox.className = `feedback-box feedback-box--wrong`;
+            feedbackBox.innerHTML = `
+              <div class="feedback-head">
+                <span class="feedback-badge feedback-badge--err">Revise a adaptação</span>
+                <h3 class="feedback-title">Atenção ao canal ou à postura</h3>
+              </div>
+              <p class="feedback-body">${escapeHtml(selectedObj.feedback)}</p>
+            `;
+          }
+        } else {
+          feedbackBox.hidden = true;
+          feedbackBox.innerHTML = ``;
+        }
+      }
+    }
+
+    function renderStudioChannel() {
+      const round = ROUNDS[appState.currentRoundIndex];
+      if (!round) return;
+
+      const tabCode = appState.studioContextTab || round.defaultContext;
+      const def = CONTEXT_DEFS[tabCode];
+
+      [`A`, `B`, `C`].forEach(code => {
+        const tab = document.getElementById(`tab-ctx-${code}`);
+        if (tab) {
+          tab.setAttribute(`aria-selected`, code === tabCode ? `true` : `false`);
+        }
+      });
+
+      const barTitle = document.getElementById(`channel-bar-title`);
+      const barRole = document.getElementById(`channel-bar-role`);
+      const subjGroup = document.getElementById(`studio-subject-group`);
+      const subjLabel = document.getElementById(`studio-subject-label`);
+      const bodyLabel = document.getElementById(`studio-body-label`);
+      const bonusTag = document.getElementById(`studio-bonus-tag`);
+
+      if (barTitle) barTitle.textContent = def.barTitle;
+      if (barRole) barRole.textContent = def.barRole;
+      if (subjGroup) subjGroup.hidden = tabCode === `A`;
+      if (subjLabel && def.subjectLabel) subjLabel.textContent = def.subjectLabel;
+      if (bodyLabel) bodyLabel.textContent = def.bodyLabel;
+
+      const hasBonus = appState.studioDrafts.some(d => d.roundId === round.id && d.bonusAwarded);
+      if (bonusTag) {
+        if (hasBonus) {
+          bonusTag.className = `tag tag--green`;
+          bonusTag.textContent = `Bônus +50 pts conquistado`;
+        } else {
+          bonusTag.className = `tag`;
+          bonusTag.textContent = `Disponível (+50 pts)`;
+        }
+      }
+
+      /* Pre-fill if student already wrote a draft for this round + tab */
+      const existing = appState.studioDrafts.find(d => d.roundId === round.id && d.contextCode === tabCode);
+      const subjInput = document.getElementById(`studio-subject`);
+      const bodyInput = document.getElementById(`studio-body`);
+      if (subjInput) subjInput.value = existing ? existing.subject : ``;
+      if (bodyInput) bodyInput.value = existing ? existing.body : ``;
+
+      const studioFeed = document.getElementById(`studio-feedback`);
+      if (studioFeed) {
+        if (existing) {
+          studioFeed.hidden = false;
+          studioFeed.className = `feedback-box feedback-box--correct`;
+          studioFeed.innerHTML = `
+            <div class="feedback-head">
+              <span class="feedback-badge feedback-badge--ok">Publicado no Caderno</span>
+              <h3 class="feedback-title">${escapeHtml(existing.feedbackTitle)}</h3>
+            </div>
+            <p class="feedback-body">${escapeHtml(existing.feedbackBody)}</p>
+          `;
+        } else {
+          studioFeed.hidden = true;
+          studioFeed.innerHTML = ``;
+        }
+      }
+
+      updateCharCount();
+    }
+
+    function answerPosture(choice) {
+      const round = ROUNDS[appState.currentRoundIndex];
+      if (!round) return;
+
+      const prev = appState.postureAnswers[round.id] || {
+        solved: false,
+        attempts: 0,
+        firstTryCorrect: false,
+        lastChoice: null
+      };
+      if (prev.solved) return;
+
+      prev.attempts += 1;
+      prev.lastChoice = choice;
+
+      if (choice === round.posture) {
+        prev.solved = true;
+        prev.firstTryCorrect = prev.attempts === 1;
+        if (prev.firstTryCorrect) {
+          appState.streak += 1;
+          if (appState.streak > appState.bestStreak) appState.bestStreak = appState.streak;
+        } else {
+          appState.streak = 0;
+        }
+        appState.studioContextTab = round.defaultContext;
+      } else {
+        appState.streak = 0;
+      }
+
+      appState.postureAnswers[round.id] = prev;
+      saveState();
+      renderAll();
+    }
+
+    function answerContextOption(optId) {
+      const round = ROUNDS[appState.currentRoundIndex];
+      if (!round) return;
+
+      const prev = appState.contextAnswers[round.id] || {
+        solved: false,
+        attempts: 0,
+        firstTryCorrect: false,
+        lastChoice: null
+      };
+      if (prev.solved) return;
+
+      const opt = round.options.find(o => o.id === optId);
+      if (!opt) return;
+
+      prev.attempts += 1;
+      prev.lastChoice = optId;
+
+      if (opt.isCorrect) {
+        prev.solved = true;
+        prev.firstTryCorrect = prev.attempts === 1;
+        if (prev.firstTryCorrect) {
+          appState.streak += 1;
+          if (appState.streak > appState.bestStreak) appState.bestStreak = appState.streak;
+        } else {
+          appState.streak = 0;
+        }
+      } else {
+        appState.streak = 0;
+      }
+
+      appState.contextAnswers[round.id] = prev;
+      saveState();
+      renderAll();
+    }
+
+    function selectStudioContext(code) {
+      appState.studioContextTab = code;
+      saveState();
+      renderStudioChannel();
+    }
+
+    function updateCharCount() {
+      const bodyInput = document.getElementById(`studio-body`);
+      const countEl = document.getElementById(`studio-char-count`);
+      if (!bodyInput || !countEl) return;
+      countEl.textContent = `${bodyInput.value.length} / 420 caracteres`;
+    }
+
+    function insertStarterHint() {
+      const round = ROUNDS[appState.currentRoundIndex];
+      if (!round) return;
+      const code = appState.studioContextTab || round.defaultContext;
+      const def = CONTEXT_DEFS[code];
+      const bodyInput = document.getElementById(`studio-body`);
+      const subjInput = document.getElementById(`studio-subject`);
+
+      if (subjInput && code !== `A` && !subjInput.value.trim()) {
+        subjInput.value = code === `B`
+          ? `Comunicado sobre ${round.title.split(`•`)[1].trim().toLowerCase()}`
+          : `Fique por dentro: ${round.title.split(`•`)[1].trim()}`;
+      }
+      if (bodyInput && !bodyInput.value.trim()) {
+        bodyInput.value = def.starter[round.posture];
+        bodyInput.focus();
+      }
+      updateCharCount();
+    }
+
+    function evaluateDraft(round, contextCode, subject, body) {
+      const textLower = body.toLowerCase();
+      const notes = [];
+      let isValid = true;
+
+      if (body.trim().length < 25) {
+        return {
+          ok: false,
+          title: `Texto muito curto`,
+          body: `Escreva pelo menos 25 caracteres adaptando a ideia do fragmento ao público do canal selecionado.`
+        };
+      }
+
+      if (contextCode !== `A` && subject.trim().length < 4) {
+        return {
+          ok: false,
+          title: `Falta o título/assunto`,
+          body: `No Contexto ${contextCode}, preencha também o campo de Assunto ou Título do Card antes de publicar.`
+        };
+      }
+
+      /* Context-specific checks */
+      const slangPattern = /\b(mano|véi|vei|kkk+|tipo assim|galera|bora|vc|pq|blz|tá ligado)\b/i;
+      const formalGreetingPattern = /\b(prezad|car[oa]|direç|diretor|atencios|cordial|solicit|encaminh|manifest|propomos)\b/i;
+
+      if (contextCode === `A`) {
+        if (formalGreetingPattern.test(textLower) && textLower.includes(`vossa`)) {
+          notes.push(`Dica de canal: no chat entre colegas, você pode soltar ainda mais o tom para parecer uma conversa real no celular.`);
+        } else {
+          notes.push(`Registro adequado ao chat: linguagem direta e próxima entre colegas.`);
+        }
+      } else if (contextCode === `B`) {
+        if (slangPattern.test(textLower)) {
+          return {
+            ok: false,
+            title: `Atenção ao registro formal (Contexto B)`,
+            body: `Foram detectadas expressões informais ou gírias no comunicado para a Direção. Substitua por norma padrão e inclua uma saudação respeitosa (ex.: “Prezada Direção,”).`
+          };
+        }
+        if (!formalGreetingPattern.test(textLower)) {
+          notes.push(`Sugestão de melhoria: incluir uma saudação ou fecho formal (“Prezada Direção”, “Atenciosamente”) deixa o comunicado ainda mais institucional.`);
+        } else {
+          notes.push(`Registro formal aprovado: tom respeitoso e estrutura adequada para a Direção.`);
+        }
+      } else if (contextCode === `C`) {
+        if (slangPattern.test(textLower)) {
+          notes.push(`Atenção: em um mural informativo para o público geral, evite gírias muito fechadas para garantir leitura rápida por todos.`);
+        } else {
+          notes.push(`Boa clareza para o mural: texto objetivo para leitura rápida do público.`);
+        }
+      }
+
+      /* Posture preservation checks */
+      if (round.posture === `sustentar`) {
+        const hasNumberOrFact = /\d|sensor|amostra|anemômetro|filtro|exemplar|umidade|dados|teste/i.test(textLower);
+        if (hasNumberOrFact) {
+          notes.push(`Postura Sustentar preservada com referência a dados ou evidências.`);
+        } else {
+          notes.push(`Lembrete de postura: em textos de Sustentar, procure citar os números ou a evidência concreta do fragmento original.`);
+        }
+      } else if (round.posture === `defender`) {
+        const hasStance = /\b(direito|prioridade|não podemos|inaceitável|jamais|devemos|preservar|importa|segurança|responsável|defend)\b/i.test(textLower);
+        if (hasStance) {
+          notes.push(`Postura Defender preservada com posicionamento claro.`);
+        } else {
+          notes.push(`Lembrete de postura: reforce seu ponto de vista deixando claro o porquê da defesa.`);
+        }
+      } else if (round.posture === `negociar`) {
+        const hasDeal = /\b(se|desde que|em troca|combinado|acordo|propomos|que tal|juntos|condição|enquanto|em vez)\b/i.test(textLower);
+        if (hasDeal) {
+          notes.push(`Postura Negociar preservada com proposta de acordo ou condição.`);
+        } else {
+          notes.push(`Lembrete de postura: explicite a troca ou condição (“se…”, “em troca de…”, “desde que…”) para caracterizar a negociação.`);
+        }
+      }
+
+      return {
+        ok: isValid,
+        title: `Adaptação validada e publicada!`,
+        body: notes.join(` `)
+      };
+    }
+
+    function submitStudioDraft() {
+      const round = ROUNDS[appState.currentRoundIndex];
+      if (!round) return;
+
+      const code = appState.studioContextTab || round.defaultContext;
+      const subjInput = document.getElementById(`studio-subject`);
+      const bodyInput = document.getElementById(`studio-body`);
+      const studioFeed = document.getElementById(`studio-feedback`);
+
+      const subject = subjInput ? subjInput.value.trim() : ``;
+      const body = bodyInput ? bodyInput.value.trim() : ``;
+
+      const evaluation = evaluateDraft(round, code, subject, body);
+      if (!evaluation.ok) {
+        if (studioFeed) {
+          studioFeed.hidden = false;
+          studioFeed.className = `feedback-box feedback-box--wrong`;
+          studioFeed.innerHTML = `
+            <div class="feedback-head">
+              <span class="feedback-badge feedback-badge--err">Ajuste necessário</span>
+              <h3 class="feedback-title">${escapeHtml(evaluation.title)}</h3>
+            </div>
+            <p class="feedback-body">${escapeHtml(evaluation.body)}</p>
+          `;
+        }
+        return;
+      }
+
+      const alreadyAwardedForRound = appState.studioDrafts.some(d => d.roundId === round.id && d.bonusAwarded);
+      const existingIndex = appState.studioDrafts.findIndex(d => d.roundId === round.id && d.contextCode === code);
+
+      const newDraft = {
+        id: `${round.id}-${code}`,
+        roundId: round.id,
+        roundTitle: round.title,
+        posture: round.posture,
+        contextCode: code,
+        subject: code === `A` ? `` : subject,
+        body: body,
+        feedbackTitle: evaluation.title,
+        feedbackBody: evaluation.body,
+        bonusAwarded: existingIndex !== -1 ? appState.studioDrafts[existingIndex].bonusAwarded : !alreadyAwardedForRound
+      };
+
+      if (existingIndex !== -1) {
+        appState.studioDrafts[existingIndex] = newDraft;
+      } else {
+        appState.studioDrafts.push(newDraft);
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function jumpToRound(index) {
+      if (index < 0 || index >= ROUNDS.length) return;
+      appState.currentRoundIndex = index;
+      appState.studioContextTab = ROUNDS[index].defaultContext;
+      appState.showSummary = false;
+      saveState();
+      renderAll();
+    }
+
+    function goRound(delta) {
+      const next = appState.currentRoundIndex + delta;
+      if (next >= ROUNDS.length) {
+        appState.showSummary = true;
+        saveState();
+        renderAll();
+        const summary = document.getElementById(`summary-panel`);
+        if (summary) summary.scrollIntoView({ behavior: `smooth`, block: `start` });
+        return;
+      }
+      if (next >= 0 && next < ROUNDS.length) {
+        jumpToRound(next);
+      }
+    }
+
+    function toggleGuide() {
+      guideOpen = !guideOpen;
+      const drawer = document.getElementById(`guide-drawer`);
+      const btn = document.getElementById(`btn-toggle-guide`);
+      if (drawer) drawer.hidden = !guideOpen;
+      if (btn) btn.setAttribute(`aria-expanded`, guideOpen ? `true` : `false`);
+    }
+
+    function toggleSummaryPanel() {
+      appState.showSummary = !appState.showSummary;
+      saveState();
+      renderAll();
+    }
+
+    function resetGame(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar Reinício`;
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reiniciar Jogo`;
+          }
+        }, 4000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Reiniciar Jogo`;
+      }
+      appState = createDefaultState();
+      saveState();
+      renderAll();
+    }
+
+    function exportReport() {
+      const score = calculateScore();
+      const completed = getCompletedCount();
+      const lines = [
+        `RELATÓRIO — O JOGO DO POSICIONAMENTO (7º ANO • PORTUGUÊS)`,
+        `============================================================`,
+        `Pontuação Total: ${score} pts`,
+        `Rodadas Completas: ${completed} de ${ROUNDS.length}`,
+        `Maior Sequência: ${appState.bestStreak}x`,
+        ``,
+        `DESEMPENHO POR FRAGMENTO:`,
+        `-------------------------`
+      ];
+
+      for (const r of ROUNDS) {
+        const p = appState.postureAnswers[r.id];
+        const c = appState.contextAnswers[r.id];
+        const pStatus = p && p.solved ? (p.firstTryCorrect ? `1ª tentativa` : `após revisão`) : `pendente`;
+        const cStatus = c && c.solved ? (c.firstTryCorrect ? `1ª tentativa` : `após revisão`) : `pendente`;
+        lines.push(`${r.title} | Postura (${POSTURE_LABELS[r.posture]}): ${pStatus} | Contexto ${r.defaultContext}: ${cStatus}`);
+      }
+
+      lines.push(``);
+      lines.push(`ADAPTAÇÕES ESCRITAS NO ESTÚDIO DIGITAL (${appState.studioDrafts.length}):`);
+      lines.push(`--------------------------------------------------`);
+      if (!appState.studioDrafts.length) {
+        lines.push(`Nenhuma adaptação escrita registrada.`);
+      } else {
+        for (const d of appState.studioDrafts) {
+          lines.push(`[Texto ${String(d.roundId).padStart(2, `0`)} • Contexto ${d.contextCode} • ${POSTURE_LABELS[d.posture]}]`);
+          if (d.subject) lines.push(`Assunto/Título: ${d.subject}`);
+          lines.push(d.body);
+          lines.push(``);
+        }
+      }
+
+      const content = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `relatorio-jogo-posicionamento.txt`
+        });
+      }
+    }
+
+    function renderAll() {
+      const summaryPanel = document.getElementById(`summary-panel`);
+      if (summaryPanel) summaryPanel.hidden = !appState.showSummary;
+
+      renderRoundGrid();
+      renderScoreboardAndSidebar();
+      renderActiveRound();
+    }
+
+    /* Keyboard shortcuts 1, 2, 3 for Etapa 1 when not typing in inputs */
+    document.addEventListener(`keydown`, function (e) {
+      const activeTag = document.activeElement ? document.activeElement.tagName : ``;
+      if (activeTag === `INPUT` || activeTag === `TEXTAREA`) return;
+      if (e.key === `1`) answerPosture(`sustentar`);
+      if (e.key === `2`) answerPosture(`defender`);
+      if (e.key === `3`) answerPosture(`negociar`);
+    });
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign(createDefaultState(), saved);
+            if (!Array.isArray(appState.studioDrafts)) appState.studioDrafts = [];
+            if (!appState.postureAnswers || typeof appState.postureAnswers !== `object`) appState.postureAnswers = {};
+            if (!appState.contextAnswers || typeof appState.contextAnswers !== `object`) appState.contextAnswers = {};
+          }
+        }
+      } catch (err) {
+        appState = createDefaultState();
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
